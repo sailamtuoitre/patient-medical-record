@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "deploy:medical:ganache": "node scripts/run-deploy-medical-record.js ganache",
     "compile": "hardhat compile",
     "test": "hardhat test",
     "node": "hardhat node --hostname 127.0.0.1",

@@ -2,6 +2,7 @@ require("@nomicfoundation/hardhat-ethers");
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
+  paths: { tests: "./scripts/test" },
   solidity: {
     version: "0.8.28",
     settings: {

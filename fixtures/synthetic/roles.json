@@ -1,0 +1,8 @@
+{
+  "administrator": 0,
+  "patientA": 1,
+  "patientB": 2,
+  "doctor": 3,
+  "hospital": 4,
+  "outsider": 5
+}

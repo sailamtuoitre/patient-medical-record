@@ -7,3 +7,10 @@ coverage.json
 .env.*
 !.env.example
 *.log
+**/dist/
+service-data/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.key
