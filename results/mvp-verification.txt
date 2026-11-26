@@ -1,0 +1,40 @@
+Care Ledger MVP verification
+Date: 2026-11-26
+Environment: Windows, Node.js 24.13.0, Solidity 0.8.28 (Paris), Vite 8.3.8
+Integration services: Ganache 7.9.2 (chain 1337), Kubo 0.34.1 (offline)
+
+Deployment verified by access-service startup and browser contract checks
+Instance: 6423fd65-98b0-434f-bf1d-6b935ae79cdf
+Registry: 0xDa0653DFd8e8B56126Bb2d42e1EbbaBFF3F08509
+Deployment transaction: 0x8e1ee71650bc411c3762b12a5f65ab29c84594ce5ac01c280f8a9394d56403b2
+Block 1: 0x494efa54083999cf5133a218b4e3ea72c7feb9879cdda75088ef278bc75037ee
+
+Commands and observed results
+- npm test: 19 passing (2 Counter, 8 registry, 9 service HTTP), 0 skipped
+- MEDICAL_GANACHE_URL=http://127.0.0.1:7545 and MEDICAL_TEST_IPFS_URL=http://127.0.0.1:5001
+  npx --no-install hardhat test --network ganache: 19 passing, 0 skipped
+- npm run build:frontend: built successfully
+- Clean directory rehearsal: npm ci --offline --no-audit --no-fund at root and frontend;
+  npm run compile compiled 3 contracts; npm run build:frontend succeeded; npm test returned 19 passing
+- python scripts/integration/browser-smoke.py: passed in 26.8s on record #2.
+  Simulated wallet rejection, resumed upload after reload, denied before consent, patient granted
+  consent, doctor downloaded byte-identical fixture, patient revoked consent, doctor was denied,
+  and three audit decisions were visible.
+- npm run measure:gas -- ganache results/gas-ganache.json: 12 scenarios compared on Ganache.
+  Allowed request: 81,280 gas with event and storage, 36,390 gas with event only.
+  Denied request: 81,291 gas with event and storage, 36,401 gas with event only.
+
+Recovered test failures
+- Fast Hardhat automining advanced block timestamps ahead of wall time during the first test run.
+  Service tests now use a controlled clock; the service still rejects future receipts.
+- Ganache estimation did not return the expected custom-error bytes and the default Docker node
+  exposed five signers. Registry error assertions now use static calls and the suite funds a sixth
+  synthetic wallet when one is not unlocked. The complete Ganache rerun passed.
+- The first overlapping gas run timed out waiting for RPC headers. The subsequent run on Ganache
+  completed and produced the JSON receipt evidence.
+
+Scope remaining
+- The browser check used Chromium with an EIP-1193 test wallet and live Ganache transactions.
+  Manual MetaMask extension confirmation and the human-timed 10-minute walkthrough remain open.
+- Deployment mismatch and a replacement namespace were tested. A destructive reset of the
+  running demo node was outside the test run.

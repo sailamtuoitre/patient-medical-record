@@ -1,0 +1,223 @@
+{
+  "measuredAt": "2026-11-26T09:13:01.591Z",
+  "network": "ganache",
+  "chainId": "1337",
+  "client": "Ganache/v7.9.2/EthereumJS TestRPC/v7.9.2/ethereum-js",
+  "compiler": "0.8.28+commit.7893614a",
+  "optimizer": {
+    "enabled": true,
+    "runs": 200
+  },
+  "evmVersion": "paris",
+  "cidBytes": 59,
+  "eventAndStorage": {
+    "deploy": {
+      "tx": "0x342e5d6f4a8bd5207d23c410ea748f5b32893c1e888ed3b46aa2381ed77d04cf",
+      "gasUsed": "1112274",
+      "gasPriceWei": "1000000008",
+      "costWei": "1112274008898192"
+    },
+    "registerProvider": {
+      "tx": "0xe5c6f40e71ee890bb0836cf1c2adbc96ea6a3d8371dad870c6b11d45c676f353",
+      "gasUsed": "46501",
+      "gasPriceWei": "1000000008",
+      "costWei": "46501000372008"
+    },
+    "addRecordFirst": {
+      "tx": "0xd3ab87ada4a57b0d813b2de4526504343dc3ae61eb7d34048b83147e297ba521",
+      "gasUsed": "143034",
+      "gasPriceWei": "1000000008",
+      "costWei": "143034001144272"
+    },
+    "addRecordRepeat": {
+      "tx": "0xa3e3c285fa1c34498e9b7c52125dfe659e66a50969ce75abd135990e6c4ba9e9",
+      "gasUsed": "143034",
+      "gasPriceWei": "1000000008",
+      "costWei": "143034001144272"
+    },
+    "requestDeniedFirst": {
+      "tx": "0x4614bb61d531ffe0a57cc1fd99a97e42ea7bb13d5cc945d29d547ff77ea467be",
+      "gasUsed": "81291",
+      "gasPriceWei": "1000000008",
+      "costWei": "81291000650328"
+    },
+    "grantAccess": {
+      "tx": "0xb72f970fe12c39cb530d36d4ad36e38f49b6316516c6b68ae25e4e176f9d1958",
+      "gasUsed": "60242",
+      "gasPriceWei": "1000000008",
+      "costWei": "60242000481936"
+    },
+    "requestAllowedFirst": {
+      "tx": "0xd041ad7445bafd1d6307e253832216d6b2045dcc6e7902a8f510882aa0f8314b",
+      "gasUsed": "81280",
+      "gasPriceWei": "1000000008",
+      "costWei": "81280000650240"
+    },
+    "requestAllowedRepeat": {
+      "tx": "0x088349d35c16e5b734849bbf9fae2bc6513463ceb9d94d81c0df076c7afa628b",
+      "gasUsed": "81280",
+      "gasPriceWei": "1000000008",
+      "costWei": "81280000650240"
+    },
+    "revokeAccess": {
+      "tx": "0x5edaab4e77544f7f65a2e2acc0b7886ea5ba752c8cedebe2a83a824e6a4b408e",
+      "gasUsed": "35872",
+      "gasPriceWei": "1000000008",
+      "costWei": "35872000286976"
+    },
+    "requestDeniedAfterRevoke": {
+      "tx": "0xf89c1a3a64dec87a1d32b810c6e9a3b200727eae9692ab431fb1e9dcbf1d4ad7",
+      "gasUsed": "81291",
+      "gasPriceWei": "1000000008",
+      "costWei": "81291000650328"
+    },
+    "disableProvider": {
+      "tx": "0x85f32a922d30d4beaa23689c4fe975b7fd962736d03b94f3db8876f16eaa7810",
+      "gasUsed": "29104",
+      "gasPriceWei": "1000000008",
+      "costWei": "29104000232832"
+    },
+    "enableProvider": {
+      "tx": "0xfeba37c432ac329ed0c7a8f6534b801b9f09fb5ffc83448df3f37565f3c33d99",
+      "gasUsed": "29116",
+      "gasPriceWei": "1000000008",
+      "costWei": "29116000232928"
+    }
+  },
+  "eventOnly": {
+    "deploy": {
+      "tx": "0x89b5157f7eb608cb716100075c977c89b819ec3aa6a25c4cc9e4aa851f4a6bc0",
+      "gasUsed": "1033098",
+      "gasPriceWei": "1000000008",
+      "costWei": "1033098008264784"
+    },
+    "registerProvider": {
+      "tx": "0x8d40bf172f1c2054630b320add0fd226632bbb78f6736825ca722e6809d03a87",
+      "gasUsed": "46545",
+      "gasPriceWei": "1000000008",
+      "costWei": "46545000372360"
+    },
+    "addRecordFirst": {
+      "tx": "0xe0881f65c9c6370e68fe2792e154de4a0217c6c906459eb7796982705812d16b",
+      "gasUsed": "143011",
+      "gasPriceWei": "1000000008",
+      "costWei": "143011001144088"
+    },
+    "addRecordRepeat": {
+      "tx": "0x183173b107046a7387c369a757a38ad863d8bdd58b85efad12780a1e6b23f6a6",
+      "gasUsed": "143011",
+      "gasPriceWei": "1000000008",
+      "costWei": "143011001144088"
+    },
+    "requestDeniedFirst": {
+      "tx": "0x7cdee8bd2d9e61126c6e118fdf0cff23cd6c6685150dda8ff04168013082de1a",
+      "gasUsed": "36401",
+      "gasPriceWei": "1000000008",
+      "costWei": "36401000291208"
+    },
+    "grantAccess": {
+      "tx": "0xf14318faf593682a2ae52e7b59ed874dfe772d22ec4dcaa8c373f321fdce5d1a",
+      "gasUsed": "60286",
+      "gasPriceWei": "1000000008",
+      "costWei": "60286000482288"
+    },
+    "requestAllowedFirst": {
+      "tx": "0xf0068b9cdd84ea9e6bb30d4774dad03e11e1677233e1e49bdc907d16984b95e0",
+      "gasUsed": "36390",
+      "gasPriceWei": "1000000008",
+      "costWei": "36390000291120"
+    },
+    "requestAllowedRepeat": {
+      "tx": "0x2e081b11cac0032351f7934e3364667730d81fb2d7a80a66371bba440910ccc2",
+      "gasUsed": "36390",
+      "gasPriceWei": "1000000008",
+      "costWei": "36390000291120"
+    },
+    "revokeAccess": {
+      "tx": "0x32164f4b40d83372f5aa142209b08fb08ce18d7db3e8281fc20abc4f0c42897b",
+      "gasUsed": "35872",
+      "gasPriceWei": "1000000008",
+      "costWei": "35872000286976"
+    },
+    "requestDeniedAfterRevoke": {
+      "tx": "0x6098b92c6d4d122ccad7dc4c6dafb0031f3f1005d9ff1b814c0a3f2de4bed739",
+      "gasUsed": "36401",
+      "gasPriceWei": "1000000008",
+      "costWei": "36401000291208"
+    },
+    "disableProvider": {
+      "tx": "0xd13bda07755778e093a1122c1306a4436595dbaf5a7cc5d91770bc2d4d7ef456",
+      "gasUsed": "29104",
+      "gasPriceWei": "1000000008",
+      "costWei": "29104000232832"
+    },
+    "enableProvider": {
+      "tx": "0x8d104ac3b9deac4a883b28bd40ccc9fafdf4c8bce7ccb037b7d2f774c47d5eaf",
+      "gasUsed": "29116",
+      "gasPriceWei": "1000000008",
+      "costWei": "29116000232928"
+    }
+  },
+  "comparison": {
+    "deploy": {
+      "baselineGas": 1112274,
+      "finalGas": 1033098,
+      "savingsPercent": 7.12
+    },
+    "registerProvider": {
+      "baselineGas": 46501,
+      "finalGas": 46545,
+      "savingsPercent": -0.09
+    },
+    "addRecordFirst": {
+      "baselineGas": 143034,
+      "finalGas": 143011,
+      "savingsPercent": 0.02
+    },
+    "addRecordRepeat": {
+      "baselineGas": 143034,
+      "finalGas": 143011,
+      "savingsPercent": 0.02
+    },
+    "requestDeniedFirst": {
+      "baselineGas": 81291,
+      "finalGas": 36401,
+      "savingsPercent": 55.22
+    },
+    "grantAccess": {
+      "baselineGas": 60242,
+      "finalGas": 60286,
+      "savingsPercent": -0.07
+    },
+    "requestAllowedFirst": {
+      "baselineGas": 81280,
+      "finalGas": 36390,
+      "savingsPercent": 55.23
+    },
+    "requestAllowedRepeat": {
+      "baselineGas": 81280,
+      "finalGas": 36390,
+      "savingsPercent": 55.23
+    },
+    "revokeAccess": {
+      "baselineGas": 35872,
+      "finalGas": 35872,
+      "savingsPercent": 0
+    },
+    "requestDeniedAfterRevoke": {
+      "baselineGas": 81291,
+      "finalGas": 36401,
+      "savingsPercent": 55.22
+    },
+    "disableProvider": {
+      "baselineGas": 29104,
+      "finalGas": 29104,
+      "savingsPercent": 0
+    },
+    "enableProvider": {
+      "baselineGas": 29116,
+      "finalGas": 29116,
+      "savingsPercent": 0
+    }
+  }
+}

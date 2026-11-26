@@ -1,28 +1,18 @@
 # Implementation tracking
 
-Evidence date: 2026-11-17. Owner: developer. Specification: `docs/implenment.md`.
+Evidence date: 2026-11-26. Specification: [implementation plan](docs/implenment.md). Test and deployment evidence: [MVP verification](results/mvp-verification.txt).
 
-| Task | Status and evidence | Limitation / next action |
+| Task | Status and evidence | Remaining work / owner |
 | --- | --- | --- |
-| IMP-01 | In progress: configured `scripts/test` discovery, synthetic fixture and wallet-index labels, database/build/secret exclusions | Separate service/frontend packages will land with their implementations |
-| IMP-02 | Implemented: registry and eight registry tests; `npm run compile` compiled one Solidity file; `npm test`: 10 passing including two Counter tests | Local Hardhat evidence only; review ABI before building consumers |
-| IMP-03 | In progress: deployment implementation, natural-exit runner, `deploy:medical:ganache` command, verified-receipt manifest generation | Configured Ganache endpoint timed out; no successful deployment claimed; browser manifest consumption remains open |
-| IMP-04 | Planned | Authentication, SQLite migrations, deployment identity validation |
-| IMP-05 | Planned | Encryption, IPFS, transactional upload binding and cleanup |
-| IMP-06 | Planned | Persistent receipt reservation, final authorization and delivery |
-| IMP-07 | Planned | MetaMask frontend and four views |
-| IMP-08 | Planned | Live Ganache/IPFS integration, adversarial tests, gas baseline |
-| IMP-09 | Planned | Reproducible README, report and inspected PDF, demo script |
-| IMP-10 | Planned | Clean setup rehearsal and timed demo |
+| IMP-01 | Verified discovery, synthetic fixtures, private-data exclusions and service/frontend entry points. Clean installation from the two lockfiles succeeded. | Developer applies the same fixture rules during a live demo. |
+| IMP-02 | Registry deployed and eight contract tests passed on Hardhat and Ganache. | Reviewer can inspect the custom error and permission coverage. |
+| IMP-03 | Verified Ganache chain 1337, registry receipt, deployment block and runtime code hash. Both applications consumed the manifest. | Redeploy and restart both apps after a chain reset. |
+| IMP-04 | SQLite schema and EOA sign-in. Tested wrong origin, forged, altered, expired and reused challenges, plus session expiry and deployment mismatch. | Operator retains the local SQLite file and wrapping key. |
+| IMP-05 | Per-file AES-GCM, Kubo pinning, canonical upload binding and cleanup. Verified with Kubo 0.34.1 and synthetic files. | Operator backs up the Kubo volume with the service data. |
+| IMP-06 | Receipt-gated delivery, atomic replay reservation, current consent check and delivery outcomes. Verified doctor and hospital downloads, byte equality, corruption, expiry, concurrent/restarted replay and provider disablement during retrieval. | Additional outage and reset rehearsals can extend the verification matrix. |
+| IMP-07 | Four views with wallet connection, file upload/resume, request/download, provider enrollment and audit. Chromium smoke test with EIP-1193 backed by Ganache passed in 26.8 seconds. | Operator verifies the window prompts using the actual MetaMask extension. |
+| IMP-08 | 19 tests passed with live Ganache/Kubo. [Gas receipts](results/gas-ganache.json) cover 12 matched scenarios. | A destructive reset drill on an isolated demo node remains open. |
+| IMP-09 | [Runbook](README.md), [report source](docs/report.md), [PDF](docs/report.pdf) and [demo script](docs/demo-script.md) delivered. | Operator uses the runbook to rehearse wallet switching and download comparison. |
+| IMP-10 | Fresh-directory install, compilation, build and 19 tests passed. Automated browser sequence timed on Ganache/Kubo. | Operator completes the human-timed ten-minute MetaMask demo. |
 
-## Changed files
-
-- `hardhat.config.js`, `.gitignore`: test discovery and private-data exclusions.
-- `fixtures/synthetic/`: invented example bytes and signer-index labels, no keys.
-- `contracts/MedicalRecordRegistry.sol`: immutable ownership, enrollment, grants, audited decisions.
-- `scripts/test/MedicalRecordRegistry.js`: exact error checks, ID and byte boundaries, doctor/hospital lifecycle, isolation and owner precedence.
-- `scripts/deploy-medical-record.js`, `scripts/run-deploy-medical-record.js`, `package.json`: deployment verification and public manifest output.
-
-Deployment command: `npm run deploy:medical:ganache`. The generated root `deployment.json` is public metadata, not a service or frontend implementation. Verify the actual Ganache listener before retrying. This project remains an implementation in progress; no file delivery, encryption, replay protection, browser workflow or healthcare acceptance is established by these tests.
-
-Existing root `plan.md` deletion and untracked documentation were preserved.
+Run the application on loopback with synthetic files. The database and encryption key stay in the local service data directory.

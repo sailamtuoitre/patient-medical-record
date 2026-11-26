@@ -1,0 +1,16 @@
+{
+  "name": "medical-record-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/sync-manifest.js && vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "node scripts/sync-manifest.js && vite build"
+  },
+  "dependencies": {
+    "ethers": "6.17.0"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  }
+}

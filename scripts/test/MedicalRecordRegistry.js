@@ -6,6 +6,11 @@ describe("MedicalRecordRegistry", function () {
   const hash = ethers.keccak256(ethers.toUtf8Bytes("synthetic encrypted envelope"));
   beforeEach(async function () {
     [admin, patient, other, doctor, hospital, outsider] = await ethers.getSigners();
+    // Some local Ganache installations expose only five unlocked accounts.
+    if (!outsider) {
+      outsider = ethers.Wallet.createRandom().connect(ethers.provider);
+      await (await admin.sendTransaction({ to: outsider.address, value: ethers.parseEther("1") })).wait();
+    }
     registry = await ethers.deployContract("MedicalRecordRegistry");
     await registry.waitForDeployment();
   });
@@ -45,29 +50,29 @@ describe("MedicalRecordRegistry", function () {
     assert.equal(await registry.nextRequestId(), 1n);
   });
   it("validates provider administration with exact errors", async function () {
-    await error(registry.connect(other).registerProvider(doctor.address, 1), "NotAdministrator", [other.address]);
-    await error(registry.registerProvider(ethers.ZeroAddress, 1), "ZeroAddress");
-    await error(registry.registerProvider(doctor.address, 0), "InvalidProviderKind", [0n]);
-    await error(registry.setProviderActive(doctor.address, false), "UnknownProvider", [doctor.address]);
+    await error(registry.connect(other).registerProvider.staticCall(doctor.address, 1), "NotAdministrator", [other.address]);
+    await error(registry.registerProvider.staticCall(ethers.ZeroAddress, 1), "ZeroAddress");
+    await error(registry.registerProvider.staticCall(doctor.address, 0), "InvalidProviderKind", [0n]);
+    await error(registry.setProviderActive.staticCall(doctor.address, false), "UnknownProvider", [doctor.address]);
     await mined(registry.registerProvider(doctor.address, 1));
     assert.deepEqual(Array.from(await registry.getProvider(doctor.address)), [1n, true]);
-    await error(registry.registerProvider(doctor.address, 2), "ProviderAlreadyRegistered", [doctor.address]);
-    await error(registry.setProviderActive(doctor.address, true), "UnchangedProviderStatus", [doctor.address, true]);
-    await error(registry.connect(other).setProviderActive(doctor.address, false), "NotAdministrator", [other.address]);
+    await error(registry.registerProvider.staticCall(doctor.address, 2), "ProviderAlreadyRegistered", [doctor.address]);
+    await error(registry.setProviderActive.staticCall(doctor.address, true), "UnchangedProviderStatus", [doctor.address, true]);
+    await error(registry.connect(other).setProviderActive.staticCall(doctor.address, false), "NotAdministrator", [other.address]);
     await mined(registry.setProviderActive(doctor.address, false));
     assert.deepEqual(Array.from(await registry.getProvider(doctor.address)), [1n, false]);
   });
   it("rejects out-of-range enum calldata through the Solidity decoder", async function () {
     const data = registry.interface.encodeFunctionData("registerProvider", [doctor.address, 3]);
-    await assert.rejects(admin.sendTransaction({ to: registry.target, data }), (failure) => {
+    await assert.rejects(admin.call({ to: registry.target, data }), (failure) => {
       assert.equal(revertData(failure), "0x");
       return true;
     });
   });
   it("enforces hash and CID byte boundaries and preserves record metadata", async function () {
-    await error(registry.addRecord(ethers.ZeroHash, "cid"), "InvalidHash");
+    await error(registry.addRecord.staticCall(ethers.ZeroHash, "cid"), "InvalidHash");
     for (const cid of ["", "x".repeat(129), "é".repeat(65)]) {
-      await error(registry.addRecord(hash, cid), "InvalidCIDLength", [BigInt(Buffer.byteLength(cid))]);
+      await error(registry.addRecord.staticCall(hash, cid), "InvalidCIDLength", [BigInt(Buffer.byteLength(cid))]);
     }
     await add(patient, "x");
     await add(other, "é".repeat(64));
@@ -101,17 +106,17 @@ describe("MedicalRecordRegistry", function () {
     await add();
     await add(other);
     await mined(registry.registerProvider(doctor.address, 1));
-    await error(registry.connect(other).grantAccess(1, doctor.address), "NotRecordOwner", [1n, other.address]);
-    await error(registry.connect(other).revokeAccess(1, doctor.address), "NotRecordOwner", [1n, other.address]);
-    await error(registry.connect(patient).grantAccess(99, doctor.address), "UnknownRecord", [99n]);
-    await error(registry.connect(patient).revokeAccess(99, doctor.address), "UnknownRecord", [99n]);
-    await error(registry.connect(patient).grantAccess(1, outsider.address), "UnknownProvider", [outsider.address]);
-    await error(registry.connect(patient).revokeAccess(1, doctor.address), "GrantDoesNotExist", [1n, doctor.address]);
+    await error(registry.connect(other).grantAccess.staticCall(1, doctor.address), "NotRecordOwner", [1n, other.address]);
+    await error(registry.connect(other).revokeAccess.staticCall(1, doctor.address), "NotRecordOwner", [1n, other.address]);
+    await error(registry.connect(patient).grantAccess.staticCall(99, doctor.address), "UnknownRecord", [99n]);
+    await error(registry.connect(patient).revokeAccess.staticCall(99, doctor.address), "UnknownRecord", [99n]);
+    await error(registry.connect(patient).grantAccess.staticCall(1, outsider.address), "UnknownProvider", [outsider.address]);
+    await error(registry.connect(patient).revokeAccess.staticCall(1, doctor.address), "GrantDoesNotExist", [1n, doctor.address]);
     await mined(registry.connect(patient).grantAccess(1, doctor.address));
-    await error(registry.connect(patient).grantAccess(1, doctor.address), "GrantAlreadyExists", [1n, doctor.address]);
+    await error(registry.connect(patient).grantAccess.staticCall(1, doctor.address), "GrantAlreadyExists", [1n, doctor.address]);
     assert.equal(await registry.canAccess(2, doctor.address), false);
     await mined(registry.setProviderActive(doctor.address, false));
-    await error(registry.connect(other).grantAccess(2, doctor.address), "InactiveProvider", [doctor.address]);
+    await error(registry.connect(other).grantAccess.staticCall(2, doctor.address), "InactiveProvider", [doctor.address]);
   });
   it("prioritizes ownership, denies missing IDs and gives administrators no bypass", async function () {
     await add();

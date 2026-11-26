@@ -1,7 +1,7 @@
 {
-  "deploymentInstance": "15651ffa-ee1a-48a9-a01b-5af2b44fa256",
-  "chainId": "31337",
-  "registryAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "deploymentInstance": "6423fd65-98b0-434f-bf1d-6b935ae79cdf",
+  "chainId": "1337",
+  "registryAddress": "0xDa0653DFd8e8B56126Bb2d42e1EbbaBFF3F08509",
   "abi": [
     {
       "inputs": [],
@@ -580,8 +580,8 @@
       "type": "function"
     }
   ],
-  "deploymentTransactionHash": "0xbb8fdd91a9fc2c1cace90fc43d547624115fc6669730b3d24761e5b9ebb4c541",
+  "deploymentTransactionHash": "0x8e1ee71650bc411c3762b12a5f65ab29c84594ce5ac01c280f8a9394d56403b2",
   "deploymentBlockNumber": "1",
-  "deploymentBlockHash": "0xfcad05382fd9099ca379dd87b05bae01ce7a454ad3a60089f49840435215a2c5",
-  "runtimeCodeHash": "0x27699e43e1fb5b6271c3c1e1ffbb8e41222d59cc08c048ea642ab773ce8dacec"
+  "deploymentBlockHash": "0x494efa54083999cf5133a218b4e3ea72c7feb9879cdda75088ef278bc75037ee",
+  "runtimeCodeHash": "0xafa0182b628c8a5daaf9823c1235e045b71b57a84cde7e355a70e173b5b32e64"
 }

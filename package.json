@@ -4,6 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "frontend": "npm --prefix frontend run dev",
+    "service": "node access-service/src/server.js",
+    "measure:gas": "node benchmarks/measure-gas.js",
+    "build:frontend": "npm --prefix frontend run build",
     "deploy:medical:ganache": "node scripts/run-deploy-medical-record.js ganache",
     "compile": "hardhat compile",
     "test": "hardhat test",

@@ -1,10 +1,64 @@
-# Patient Medical Record — môi trường Hardhat
+# Patient Medical Record
 
 Môi trường phát triển dùng Hardhat 2, JavaScript CommonJS và ethers 6.
 Solidity được cấu hình ở phiên bản 0.8.28 trong `hardhat.config.js`.
-Hợp đồng `Counter` là ví dụ kiểm tra môi trường, chưa triển khai nghiệp vụ hồ sơ bệnh án.
+Ứng dụng Care Ledger dùng `MedicalRecordRegistry` để quản lý quyền theo từng hồ sơ. Dịch vụ cục bộ xác thực chữ ký ví, mã hoá file, ghim bản mã vào IPFS và kiểm tra lại quyền trước khi gửi file. Dùng dữ liệu giả lập trong `fixtures/synthetic/`.
 
-## Chạy nhanh
+## Chạy MVP
+
+Cần Node.js 24, Docker Compose và MetaMask. Chạy các lệnh PowerShell từ thư mục dự án.
+
+**Terminal 1** · Cài đặt, khởi động Ganache và Kubo, triển khai contract, chạy dịch vụ
+
+```powershell
+npm ci
+npm --prefix frontend ci
+docker compose up -d
+$env:MEDICAL_GANACHE_URL = 'http://127.0.0.1:7545'
+npm run deploy:medical:ganache
+$env:MEDICAL_RPC_URL = $env:MEDICAL_GANACHE_URL
+npm run service
+```
+
+**Terminal 2** · Chạy giao diện
+
+```powershell
+npm run frontend
+```
+
+Mở [Care Ledger](http://127.0.0.1:5173/) và thêm mạng MetaMask với RPC `http://127.0.0.1:7545`, chain ID `1337`, ký hiệu `ETH`. Xem các tài khoản ví demo bằng `docker compose logs ganache` và dùng chúng trong một hồ sơ trình duyệt dành riêng cho demo. Theo `fixtures/synthetic/roles.json`, tài khoản #0 là quản trị viên, #1 là bệnh nhân, #3 là bác sĩ và #4 là bệnh viện.
+
+1. Kết nối ví quản trị viên và đăng ký ví bác sĩ hoặc bệnh viện ở **Providers**.
+2. Kết nối ví bệnh nhân. Tại **My records**, tải `fixtures/synthetic/record.txt` lên, ký đăng nhập và xác nhận giao dịch. Ghi lại ID ở dòng **File ready**.
+3. Kết nối ví bác sĩ, nhập ID ở **Request access** và gửi yêu cầu trước khi được cấp quyền. Kết quả là **DENIED**.
+4. Chuyển lại ví bệnh nhân và cấp quyền theo ID hồ sơ và địa chỉ ví bác sĩ. Với ví bác sĩ, yêu cầu lại, ký đăng nhập dịch vụ và kiểm tra file `record-<ID>.bin` tải xuống.
+5. Thu hồi quyền bằng ví bệnh nhân và yêu cầu lại bằng ví bác sĩ. Xem ba quyết định trong **Audit trail**. Có thể lặp lại với ví bệnh viện.
+
+Nếu đã tải file lên nhưng chưa liên kết được giao dịch, dùng **Refresh file status** rồi **Resume registration**. Giao diện tìm giao dịch đăng ký của ví trước khi đề nghị gửi giao dịch mới. Upload chưa liên kết hết hạn sau 24 giờ. Biên nhận tải dùng một lần và có hiệu lực trong 120 giây.
+
+### Dữ liệu cục bộ và khởi động lại
+
+- Ganache dùng cổng `7545`. Kubo chạy ngoại tuyến và mở API ở `5001` trên loopback. Frontend và dịch vụ dùng `5173` và `3001`.
+- Dịch vụ lưu SQLite và khóa bọc file ở `%LOCALAPPDATA%\CareLedger\service`. Có thể đổi bằng `MEDICAL_SERVICE_DATA`. Giữ cả hai file cùng nhau để khôi phục. Các biến khác gồm `MEDICAL_IPFS_URL`, `MEDICAL_MANIFEST`, `MEDICAL_SERVICE_PORT` và `MEDICAL_FRONTEND_ORIGIN`. Nếu đổi cổng hoặc origin, đặt `VITE_MEDICAL_SERVICE_URL` trước khi chạy frontend và cập nhật origin cho phù hợp.
+- Khởi động lại riêng dịch vụ giữ phiên, liên kết file và trạng thái đã dùng của yêu cầu. Nếu Ganache mất trạng thái, triển khai lại để tạo manifest mới rồi chạy lại dịch vụ và frontend. Hồ sơ cũ thuộc lần triển khai cũ nên phải đăng ký lại. Có thể dùng Hardhat node qua `node scripts/run-deploy-medical-record.js localhost`, đặt `MEDICAL_RPC_URL` thành `http://127.0.0.1:8545` và dùng MetaMask chain ID `31337`.
+- Hash, CID, địa chỉ ví và sự kiện quyền nằm trên blockchain công khai. Dịch vụ giữ khóa và giải mã file trong bộ nhớ. Thu hồi quyền có hiệu lực tại lần kiểm tra cuối trước khi gửi, và bản sao đã tải vẫn tồn tại.
+
+### Kiểm thử và đo gas
+
+```powershell
+npm test
+npm run build:frontend
+$env:MEDICAL_GANACHE_URL = 'http://127.0.0.1:7545'
+$env:MEDICAL_TEST_IPFS_URL = 'http://127.0.0.1:5001'
+npx --no-install hardhat test --network ganache
+npm run measure:gas -- ganache results/gas-ganache.json
+```
+
+`npm test` dùng Hardhat và bộ lưu trữ IPFS giả lập. Lệnh Ganache ở trên dùng Kubo thật khi đặt `MEDICAL_TEST_IPFS_URL`. Để kiểm tra giao diện với ví EIP-1193 thử nghiệm, cài Python Playwright và Chromium rồi chạy `python scripts/integration/browser-smoke.py` khi ứng dụng đang chạy.
+
+Xem [kịch bản demo](docs/demo-script.md), [báo cáo triển khai](docs/report.pdf) và [bằng chứng kiểm thử](results/mvp-verification.txt). Có thể dựng lại PDF từ `docs/report.md` bằng `python scripts/render-report.py` với Playwright, Chromium và `markdown-it-py`.
+
+## Lệnh cho các hợp đồng học tập
 
 ```powershell
 npm ci
@@ -36,8 +90,7 @@ Tài khoản do Hardhat in ra chỉ dùng cho phát triển cục bộ.
 
 ## Ganache
 
-RPC server Ganache hiện tại là `http://172.22.173.141:28282`, chain ID `1337`.
-Giữ Ganache chạy và đảm bảo URL trong `hardhat.config.js` khớp với RPC server hiển thị trong Ganache.
+Nếu dùng Ganache riêng, đặt `MEDICAL_GANACHE_URL` theo địa chỉ RPC của node. Giá trị mặc định trong `hardhat.config.js` cho môi trường lớp học là `http://172.22.173.141:28282` với chain ID `1337`.
 Chain ID phải khớp với `eth_chainId` của Ganache; network ID có thể là giá trị khác.
 Sau đó triển khai hợp đồng bằng:
 
