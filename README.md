@@ -1,14 +1,16 @@
 # Patient Medical Record
 
-Môi trường phát triển dùng Hardhat 2, JavaScript CommonJS và ethers 6.
-Solidity được cấu hình ở phiên bản 0.8.28 trong `hardhat.config.js`.
-Ứng dụng Care Ledger dùng `MedicalRecordRegistry` để quản lý quyền theo từng hồ sơ. Dịch vụ cục bộ xác thực chữ ký ví, mã hoá file, ghim bản mã vào IPFS và kiểm tra lại quyền trước khi gửi file. Dùng dữ liệu giả lập trong `fixtures/synthetic/`.
+The development environment uses Hardhat 2, JavaScript CommonJS, and ethers 6. The Solidity compiler is set to version 0.8.28 in `hardhat.config.js`.
 
-## Chạy MVP
+Care Ledger uses `MedicalRecordRegistry` to manage access to individual records. The local service verifies wallet signatures, encrypts files, pins the encrypted files to IPFS, and rechecks permissions before delivery. Use the synthetic data in `fixtures/synthetic/`.
 
-Cần Node.js 24, Docker Compose và MetaMask. Chạy các lệnh PowerShell từ thư mục dự án.
+<a id="chạy-mvp"></a>
 
-**Terminal 1** · Cài đặt, khởi động Ganache và Kubo, triển khai contract, chạy dịch vụ
+## Run the MVP
+
+You need Node.js 24, Docker Compose, and MetaMask. Run the following PowerShell commands from the repository root.
+
+**Terminal 1** · Install dependencies, start Ganache and Kubo, deploy the registry, and run the access service
 
 ```powershell
 npm ci
@@ -20,30 +22,30 @@ $env:MEDICAL_RPC_URL = $env:MEDICAL_GANACHE_URL
 npm run service
 ```
 
-**Terminal 2** · Chạy giao diện
+**Terminal 2** · Start the frontend
 
 ```powershell
 npm run frontend
 ```
 
-Mở [Care Ledger](http://127.0.0.1:5173/) và thêm mạng MetaMask với RPC `http://127.0.0.1:7545`, chain ID `1337`, ký hiệu `ETH`. Xem các tài khoản ví demo bằng `docker compose logs ganache` và dùng chúng trong một hồ sơ trình duyệt dành riêng cho demo. Theo `fixtures/synthetic/roles.json`, tài khoản #0 là quản trị viên, #1 là bệnh nhân, #3 là bác sĩ và #4 là bệnh viện.
+Open [Care Ledger](http://127.0.0.1:5173/) and add the local network in MetaMask with RPC URL `http://127.0.0.1:7545`, chain ID `1337`, and currency symbol `ETH`. Use `docker compose logs ganache` to find the demo accounts and import them into a dedicated demo browser profile. As defined in `fixtures/synthetic/roles.json`, account #0 is the administrator, #1 is the patient, #3 is the doctor, and #4 is the hospital.
 
-1. Kết nối ví quản trị viên và đăng ký ví bác sĩ hoặc bệnh viện ở **Providers**.
-2. Kết nối ví bệnh nhân. Tại **My records**, tải `fixtures/synthetic/record.txt` lên, ký đăng nhập và xác nhận giao dịch. Ghi lại ID ở dòng **File ready**.
-3. Kết nối ví bác sĩ, nhập ID ở **Request access** và gửi yêu cầu trước khi được cấp quyền. Kết quả là **DENIED**.
-4. Chuyển lại ví bệnh nhân và cấp quyền theo ID hồ sơ và địa chỉ ví bác sĩ. Với ví bác sĩ, yêu cầu lại, ký đăng nhập dịch vụ và kiểm tra file `record-<ID>.bin` tải xuống.
-5. Thu hồi quyền bằng ví bệnh nhân và yêu cầu lại bằng ví bác sĩ. Xem ba quyết định trong **Audit trail**. Có thể lặp lại với ví bệnh viện.
+1. Connect the administrator wallet and enroll the doctor or hospital wallet in **Providers**.
+2. Connect the patient wallet. In **My records**, upload `fixtures/synthetic/record.txt`, sign the sign-in message, and confirm the transaction. Note the record ID next to **File ready**.
+3. Connect the doctor wallet, enter the record ID in **Request access**, and submit a request before the patient grants access. The result is **DENIED**.
+4. Switch back to the patient wallet and grant access using the record ID and the doctor's wallet address. Switch to the doctor wallet, submit a fresh request, sign in to the service, and check the downloaded `record-<ID>.bin` file.
+5. Revoke access with the patient wallet and request the file again with the doctor wallet. Review the three decisions in **Audit trail**. You can repeat the workflow with the hospital wallet.
 
-Nếu đã tải file lên nhưng chưa liên kết được giao dịch, dùng **Refresh file status** rồi **Resume registration**. Giao diện tìm giao dịch đăng ký của ví trước khi đề nghị gửi giao dịch mới. Upload chưa liên kết hết hạn sau 24 giờ. Biên nhận tải dùng một lần và có hiệu lực trong 120 giây.
+If a file was uploaded but its transaction has not been linked, select **Refresh file status**, then **Resume registration**. The frontend looks for the wallet's registration transaction before prompting you to send a new one. Unlinked uploads expire after 24 hours. Download receipts are valid for 120 seconds and can be used once.
 
-### Dữ liệu cục bộ và khởi động lại
+### Local data and restarts
 
-- Ganache dùng cổng `7545`. Kubo chạy ngoại tuyến và mở API ở `5001` trên loopback. Frontend và dịch vụ dùng `5173` và `3001`.
-- Dịch vụ lưu SQLite và khóa bọc file ở `%LOCALAPPDATA%\CareLedger\service`. Có thể đổi bằng `MEDICAL_SERVICE_DATA`. Giữ cả hai file cùng nhau để khôi phục. Các biến khác gồm `MEDICAL_IPFS_URL`, `MEDICAL_MANIFEST`, `MEDICAL_SERVICE_PORT` và `MEDICAL_FRONTEND_ORIGIN`. Nếu đổi cổng hoặc origin, đặt `VITE_MEDICAL_SERVICE_URL` trước khi chạy frontend và cập nhật origin cho phù hợp.
-- Khởi động lại riêng dịch vụ giữ phiên, liên kết file và trạng thái đã dùng của yêu cầu. Nếu Ganache mất trạng thái, triển khai lại để tạo manifest mới rồi chạy lại dịch vụ và frontend. Hồ sơ cũ thuộc lần triển khai cũ nên phải đăng ký lại. Có thể dùng Hardhat node qua `node scripts/run-deploy-medical-record.js localhost`, đặt `MEDICAL_RPC_URL` thành `http://127.0.0.1:8545` và dùng MetaMask chain ID `31337`.
-- Hash, CID, địa chỉ ví và sự kiện quyền nằm trên blockchain công khai. Dịch vụ giữ khóa và giải mã file trong bộ nhớ. Thu hồi quyền có hiệu lực tại lần kiểm tra cuối trước khi gửi, và bản sao đã tải vẫn tồn tại.
+- Ganache uses port `7545`. Kubo runs offline and exposes its API on loopback at port `5001`. The frontend uses port `5173` and the access service uses port `3001`.
+- The service stores its SQLite database and key-wrapping secret in `%LOCALAPPDATA%\CareLedger\service`. Set `MEDICAL_SERVICE_DATA` to change that location. Keep both files together for recovery. Other settings include `MEDICAL_IPFS_URL`, `MEDICAL_MANIFEST`, `MEDICAL_SERVICE_PORT`, and `MEDICAL_FRONTEND_ORIGIN`. If you change the service port or frontend origin, configure the corresponding settings and set `VITE_MEDICAL_SERVICE_URL` to the service URL before starting the frontend.
+- Restarting the service preserves sessions, file bindings, and request usage status. If Ganache loses its state, redeploy the registry to generate a new manifest, then restart the access service and frontend. Records belong to their original deployment and must be registered again. To use a local Hardhat node, deploy with `node scripts/run-deploy-medical-record.js localhost`, set `MEDICAL_RPC_URL` to `http://127.0.0.1:8545`, and select chain ID `31337` in MetaMask.
+- Hashes, CIDs, wallet addresses, and access events are visible on the blockchain. The service holds the keys and decrypts files in memory. Revocation takes effect at the final permission check before delivery. Previously downloaded copies remain with their recipients.
 
-### Kiểm thử và đo gas
+### Tests and gas measurements
 
 ```powershell
 npm test
@@ -54,11 +56,11 @@ npx --no-install hardhat test --network ganache
 npm run measure:gas -- ganache results/gas-ganache.json
 ```
 
-`npm test` dùng Hardhat và bộ lưu trữ IPFS giả lập. Lệnh Ganache ở trên dùng Kubo thật khi đặt `MEDICAL_TEST_IPFS_URL`. Để kiểm tra giao diện với ví EIP-1193 thử nghiệm, cài Python Playwright và Chromium rồi chạy `python scripts/integration/browser-smoke.py` khi ứng dụng đang chạy.
+`npm test` uses Hardhat and simulated IPFS storage. The Ganache command above uses a real Kubo node when `MEDICAL_TEST_IPFS_URL` is set. To test the frontend with an EIP-1193 test wallet, install Python Playwright and Chromium, then run `python scripts/integration/browser-smoke.py` while the application is running.
 
-Xem [kịch bản demo](docs/demo-script.md), [báo cáo triển khai](docs/report.pdf) và [bằng chứng kiểm thử](results/mvp-verification.txt). Có thể dựng lại PDF từ `docs/report.md` bằng `python scripts/render-report.py` với Playwright, Chromium và `markdown-it-py`.
+See the [demo script](docs/demo-script.md), [implementation report](docs/report.pdf), and [verification evidence](results/mvp-verification.txt). To regenerate the PDF from `docs/report.md`, run `python scripts/render-report.py` with Playwright, Chromium, and `markdown-it-py` installed.
 
-## Lệnh cho các hợp đồng học tập
+## Commands for the learning contracts
 
 ```powershell
 npm ci
@@ -67,53 +69,42 @@ npm test
 npm run deploy
 ```
 
-Lần biên dịch đầu cần kết nối Internet để tải trình biên dịch Solidity.
-`npm run deploy` sử dụng mạng Hardhat tạm thời; trạng thái mất khi lệnh kết thúc.
+The first compilation requires an internet connection to download the Solidity compiler. `npm run deploy` uses an ephemeral Hardhat network. Its state is discarded when the command exits.
 
-## Mạng cục bộ
+## Local network
 
-Mở terminal thứ nhất:
+Start the node in the first terminal.
 
 ```powershell
 npm run node
 ```
 
-Giữ terminal đó chạy và mở terminal thứ hai trong thư mục dự án:
+Leave the node running and open a second terminal in the repository root.
 
 ```powershell
 npm run deploy:local
 ```
 
-RPC: `http://127.0.0.1:8545`, chain ID: `31337`.
-Trạng thái được giữ trong phiên node đang chạy và mất khi khởi động lại node.
-Tài khoản do Hardhat in ra chỉ dùng cho phát triển cục bộ.
+The RPC URL is `http://127.0.0.1:8545`, and the chain ID is `31337`. State persists while the node is running and is lost when it restarts. Use the accounts printed by Hardhat for local development only.
 
 ## Ganache
 
-Nếu dùng Ganache riêng, đặt `MEDICAL_GANACHE_URL` theo địa chỉ RPC của node. Giá trị mặc định trong `hardhat.config.js` cho môi trường lớp học là `http://172.22.173.141:28282` với chain ID `1337`.
-Chain ID phải khớp với `eth_chainId` của Ganache; network ID có thể là giá trị khác.
-Sau đó triển khai hợp đồng bằng:
+If you run a separate Ganache instance, set `MEDICAL_GANACHE_URL` to its RPC URL. The classroom default in `hardhat.config.js` is `http://172.22.173.141:28282` with chain ID `1337`. The chain ID must match the value returned by Ganache's `eth_chainId`. The network ID may differ.
+
+Deploy the contract with the following command.
 
 ```powershell
 npm run deploy:ganache
 ```
 
-Hardhat dùng các tài khoản được Ganache mở khóa sẵn qua RPC, không cần chép private key vào cấu hình.
-Các lệnh `deploy`, `deploy:local`, `deploy:ganache` dùng `scripts/run-deploy.js` để biên dịch và triển khai qua Hardhat API.
-Runner để Node kết thúc tự nhiên thay vì gọi `process.exit()` qua Hardhat CLI, nhằm tránh lỗi `UV_HANDLE_CLOSING` khi thoát trên Windows. Lỗi biên dịch hoặc triển khai vẫn trả exit code khác 0.
-Compiler giữ phiên bản `0.8.28` theo hợp đồng hiện tại và dùng EVM target `paris` để tương thích với Ganache.
-Dự án nạp `@nomicfoundation/hardhat-ethers`; bản `@nomicfoundation/hardhat-toolbox@7.0.0` đang cài chỉ in cảnh báo rồi thoát khi được nạp, nên không thêm `require` cho bản này.
+Hardhat uses accounts that Ganache has already unlocked over RPC, so the configuration needs no private keys. The `deploy`, `deploy:local`, and `deploy:ganache` commands use `scripts/run-deploy.js` to compile and deploy through the Hardhat API. The runner lets Node exit naturally to avoid the `UV_HANDLE_CLOSING` error on Windows. Compilation and deployment errors still return a nonzero exit code.
 
-## Phụ thuộc
+The project uses Solidity `0.8.28` and targets the `paris` EVM for Ganache compatibility. It loads `@nomicfoundation/hardhat-ethers` directly. The installed `@nomicfoundation/hardhat-toolbox@7.0.0` prints a warning and exits when loaded, so the configuration omits its `require` call.
 
-Đã chạy `npm audit fix` nhưng npm chưa tự sửa được các cảnh báo với cấu hình Hardhat 2 hiện tại.
-Sau khi cài plugin ethers, kết quả audit ghi nhận 22 cảnh báo
-(11 thấp, 4 trung bình, 7 cao), bao gồm các gói phụ thuộc gián tiếp và gói bị ảnh hưởng theo chuỗi phụ thuộc.
-Đây không phải số lượng lỗ hổng độc lập.
+## Dependencies
 
-Một số đề xuất sửa của npm yêu cầu nâng lên Hardhat 3, thay đổi phiên bản chính.
-Không chạy `npm audit fix --force` nếu chưa chuẩn bị chuyển cấu hình và plugin sang Hardhat 3.
-Chạy `npm audit` để xem kết quả hiện tại; số lượng có thể thay đổi theo dữ liệu tư vấn bảo mật.
+A previous `npm audit fix` run left warnings unresolved under the current Hardhat 2 configuration. The audit recorded 22 warnings after the ethers plugin was installed, including 11 low, 4 moderate, and 7 high. The count includes warnings involving transitive dependencies and other packages affected through the dependency chain.
 
-Tài liệu tham khảo: https://v2.hardhat.org/hardhat-runner/docs/config
-và https://v2.hardhat.org/hardhat-runner/plugins/nomicfoundation-hardhat-ethers.
+Some suggested fixes require a major upgrade to Hardhat 3. Run `npm audit` to see the current results, since advisory data can change. Use `npm audit fix --force` only after preparing the configuration and plugins for a Hardhat 3 migration.
+
+See the [Hardhat configuration guide](https://v2.hardhat.org/hardhat-runner/docs/config) and [hardhat-ethers plugin documentation](https://v2.hardhat.org/hardhat-runner/plugins/nomicfoundation-hardhat-ethers).

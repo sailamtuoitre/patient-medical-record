@@ -16,3 +16,4 @@ service-data/
 *.db-*
 *.key
 frontend/public/deployment.json
+/docs/
