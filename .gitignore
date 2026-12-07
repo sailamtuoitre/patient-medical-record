@@ -16,3 +16,6 @@ service-data/
 *.db-*
 *.key
 frontend/public/deployment.json
+analytics/venv/
+analytics/*.csv
+analytics/*.png
